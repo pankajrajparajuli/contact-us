@@ -1,14 +1,28 @@
 from rest_framework import serializers
 from .models import ContactMessage
+import re
+
+PHONE_RE = re.compile(r"^[\d\s+\-()]{7,20}$")  # simple, human-friendly
 
 class ContactMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContactMessage
-        fields = ["id", "name", "email", "subject", "message", "status", "created_at"]
-        read_only_fields = ["id", "status", "created_at"]
+        fields = ["id", "email", "telephone", "address", "created_at"]
+        read_only_fields = ["id", "created_at"]
 
-    # optional extra validation
-    def validate_message(self, value):
-        if len(value.strip()) < 10:
-            raise serializers.ValidationError("Message must be at least 10 characters.")
-        return value
+    def validate_email(self, v):
+        return v.strip().lower()
+
+    def validate_telephone(self, v):
+        v = v.strip()
+        if not PHONE_RE.match(v):
+            raise serializers.ValidationError("Enter a valid phone number.")
+        return v
+
+    def validate_address(self, v):
+        v = v.strip()
+        if len(v) < 5:
+            raise serializers.ValidationError("Address is too short.")
+        if len(v) > 255:
+            raise serializers.ValidationError("Address is too long (max 255).")
+        return v
