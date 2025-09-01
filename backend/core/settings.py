@@ -29,7 +29,7 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
-CORS_ALLOW_ALL_ORIGINS = True  # dev only; tighten later
+CORS_ALLOW_ALL_ORIGINS = True  # for developnment only; tighten later
 
 INSTALLED_APPS = [
     'django.contrib.admin',
